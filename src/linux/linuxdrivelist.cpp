@@ -53,7 +53,12 @@ namespace Drivelist
             "--json",
             "--paths",
             "--tree",
-            "--output", "kname,type,subsystems,ro,rm,hotplug,size,phy-sec,log-sec,label,vendor,model,mountpoint",
+            /* Column names are upper case to match lsblk's own names byte for byte.
+               lsblk compares them case-insensitively in the user's locale, and in a
+               Turkish locale "i" does not match "I": "size" and "mountpoint" were
+               rejected as unknown columns, so no drives were listed. The JSON keys
+               lsblk prints are still lower case. */
+            "--output", "KNAME,TYPE,SUBSYSTEMS,RO,RM,HOTPLUG,SIZE,PHY-SEC,LOG-SEC,LABEL,VENDOR,MODEL,MOUNTPOINT",
             "--exclude", "7",
         };
         p.start("lsblk", args);
@@ -62,7 +67,7 @@ namespace Drivelist
 
         if (p.exitStatus() != QProcess::NormalExit || p.exitCode() || output.isEmpty())
         {
-            qDebug() << "Error executing lsblk";
+            qDebug() << "Error executing lsblk:" << p.readAllStandardError().trimmed();
             return deviceList;
         }
 
